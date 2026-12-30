@@ -1,5 +1,7 @@
 node_modules/
 .env
-data/notes.json
+backend/.env
+backend/data/*.json
+data/
 .DS_Store
 *.log

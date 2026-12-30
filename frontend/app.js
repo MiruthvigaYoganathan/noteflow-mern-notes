@@ -1408,7 +1408,143 @@
     $('homeOpenCalBtn').addEventListener('click', () => setNav('calendar'));
     $('openCalendarFromAlert').addEventListener('click', () => setNav('calendar'));
 
-    // Profile menu & avatar upload
+    // Profile menu & interactive circular avatar cropper
+    const cropState = {
+      img: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+    };
+
+    const drawCropCanvas = () => {
+      const canvas = $('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      ctx.clearRect(0, 0, size, size);
+      if (!cropState.img) return;
+
+      const { naturalWidth: iw, naturalHeight: ih } = cropState.img;
+      // Cover scale keeps original proportions intact with zero stretching
+      const baseScale = Math.max(size / iw, size / ih);
+      const scale = baseScale * cropState.zoom;
+      const drawW = iw * scale;
+      const drawH = ih * scale;
+
+      // Clamp offset so image always covers the circular frame
+      const maxX = Math.max(0, (drawW - size) / 2);
+      const maxY = Math.max(0, (drawH - size) / 2);
+      cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+      cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+
+      const dx = (size - drawW) / 2 + cropState.offsetX;
+      const dy = (size - drawH) / 2 + cropState.offsetY;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(cropState.img, dx, dy, drawW, drawH);
+      ctx.restore();
+    };
+
+    const openCropModal = (dataUrl) => {
+      const img = new Image();
+      img.onload = () => {
+        cropState.img = img;
+        cropState.zoom = 1;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        $('cropZoomSlider').value = '1';
+        $('profileMenu').classList.add('hidden');
+        $('avatarCropModal').classList.remove('hidden');
+        drawCropCanvas();
+      };
+      img.onerror = () => toast('Could not load that image.', 'error');
+      img.src = dataUrl;
+    };
+
+    const closeCropModal = () => {
+      $('avatarCropModal').classList.add('hidden');
+      cropState.img = null;
+      cropState.dragging = false;
+    };
+
+    const cropCanvas = $('cropCanvas');
+    cropCanvas.addEventListener('pointerdown', (e) => {
+      if (!cropState.img) return;
+      cropState.dragging = true;
+      cropState.startX = e.clientX - cropState.offsetX;
+      cropState.startY = e.clientY - cropState.offsetY;
+      cropCanvas.setPointerCapture(e.pointerId);
+    });
+    cropCanvas.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      cropState.offsetX = e.clientX - cropState.startX;
+      cropState.offsetY = e.clientY - cropState.startY;
+      drawCropCanvas();
+    });
+    const endDrag = () => {
+      cropState.dragging = false;
+    };
+    cropCanvas.addEventListener('pointerup', endDrag);
+    cropCanvas.addEventListener('pointercancel', endDrag);
+    cropCanvas.addEventListener('wheel', (e) => {
+      if (!cropState.img) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      cropState.zoom = Math.max(1, Math.min(3, Number((cropState.zoom + delta).toFixed(2))));
+      $('cropZoomSlider').value = String(cropState.zoom);
+      drawCropCanvas();
+    }, { passive: false });
+
+    $('cropZoomSlider').addEventListener('input', (e) => {
+      cropState.zoom = Number(e.target.value);
+      drawCropCanvas();
+    });
+    $('cropZoomOutBtn').addEventListener('click', () => {
+      cropState.zoom = Math.max(1, Number((cropState.zoom - 0.15).toFixed(2)));
+      $('cropZoomSlider').value = String(cropState.zoom);
+      drawCropCanvas();
+    });
+    $('cropZoomInBtn').addEventListener('click', () => {
+      cropState.zoom = Math.min(3, Number((cropState.zoom + 0.15).toFixed(2)));
+      $('cropZoomSlider').value = String(cropState.zoom);
+      drawCropCanvas();
+    });
+    $('cropResetBtn').addEventListener('click', () => {
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      $('cropZoomSlider').value = '1';
+      drawCropCanvas();
+    });
+    $('cropCancelBtn').addEventListener('click', closeCropModal);
+    $('closeCropModalBtn').addEventListener('click', closeCropModal);
+    $('cropChangeBtn').addEventListener('click', () => $('avatarFileInput').click());
+    $('cropSaveBtn').addEventListener('click', async () => {
+      if (!cropState.img) return;
+      const out = document.createElement('canvas');
+      out.width = 256;
+      out.height = 256;
+      const octx = out.getContext('2d');
+      const scale = Math.max(256 / cropState.img.naturalWidth, 256 / cropState.img.naturalHeight) * cropState.zoom;
+      const drawW = cropState.img.naturalWidth * scale;
+      const drawH = cropState.img.naturalHeight * scale;
+      const ratio = 256 / cropCanvas.width;
+      const dx = (256 - drawW) / 2 + cropState.offsetX * ratio;
+      const dy = (256 - drawH) / 2 + cropState.offsetY * ratio;
+      octx.fillStyle = '#faf9f6';
+      octx.fillRect(0, 0, 256, 256);
+      octx.drawImage(cropState.img, dx, dy, drawW, drawH);
+      const croppedUrl = out.toDataURL('image/jpeg', 0.9);
+      closeCropModal();
+      await saveAvatar(croppedUrl);
+    });
+
     $('profileTrigger').addEventListener('click', (e) => {
       e.stopPropagation();
       $('profileMenu').classList.toggle('hidden');
@@ -1422,10 +1558,12 @@
     $('removePhotoBtn').addEventListener('click', () => saveAvatar(''));
     $('avatarFileInput').addEventListener('change', (e) => {
       const f = e.target.files?.[0];
-      if (!f || !f.type.startsWith('image/')) return;
-      if (f.size > 1.5 * 1024 * 1024) return toast('Image must be under 1.5 MB.', 'error');
+      if (!f || !f.type.startsWith('image/')) {
+        return toast('Please select a valid image file.', 'error');
+      }
+      if (f.size > 5 * 1024 * 1024) return toast('Image must be under 5 MB.', 'error');
       const reader = new FileReader();
-      reader.onload = () => saveAvatar(reader.result);
+      reader.onload = () => openCropModal(reader.result);
       reader.readAsDataURL(f);
       e.target.value = '';
     });
@@ -1733,6 +1871,7 @@
         closeDetailModal();
         $('checklistModal').classList.add('hidden');
         $('eventModal').classList.add('hidden');
+        $('avatarCropModal').classList.add('hidden');
       }
     });
   }

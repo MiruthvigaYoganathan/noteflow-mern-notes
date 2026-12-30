@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noteflow — Notes, Checklists &amp; Calendar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="paper-wash" aria-hidden="true"></div>
+
+    <!-- AUTH VIEWS -->
+    <main id="authView" class="auth-stage">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V19.5C19 20.33 18.33 21 17.5 21H6.5C5.67 21 5 20.33 5 19.5V4.5Z" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8.5 8H15.5M8.5 12H15.5M8.5 16H12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-title">Noteflow</span>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <h1 class="auth-heading">Sign in</h1>
+          <p class="auth-sub">Open your private notes, checklists &amp; calendar.</p>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="pw-wrap">
+              <input id="loginPassword" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+              <button type="button" class="pw-toggle" data-target="loginPassword">Show</button>
+            </div>
+            <div class="forgot-row">
+              <button id="toForgotBtn" type="button" class="link-pine link-sm">Forgot Password?</button>
+            </div>
+          </div>
+          <p id="loginError" class="form-error hidden"></p>
+          <button id="loginBtn" type="submit" class="btn-pine">Login</button>
+          <p class="auth-switch">
+            Not registered yet?
+            <button id="toSignupBtn" type="button" class="link-pine">Create an Account</button>
+          </p>
+        </form>
+
+        <form id="signupForm" class="auth-form hidden" novalidate>
+          <h1 class="auth-heading">Create account</h1>
+          <p class="auth-sub">Start organizing your thoughts in seconds.</p>
+          <div class="field">
+            <label for="signupName">Full Name</label>
+            <input id="signupName" type="text" placeholder="Alex Rivera" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="signupEmail">Email</label>
+            <input id="signupEmail" type="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="signupPassword">Password</label>
+            <div class="pw-wrap">
+              <input id="signupPassword" type="password" placeholder="Minimum 6 characters" required autocomplete="new-password" />
+              <button type="button" class="pw-toggle" data-target="signupPassword">Show</button>
+            </div>
+          </div>
+          <p id="signupError" class="form-error hidden"></p>
+          <button id="signupBtn" type="submit" class="btn-pine">Create Account</button>
+          <p class="auth-switch">
+            Already have an account?
+            <button id="toLoginBtn" type="button" class="link-pine">Login</button>
+          </p>
+        </form>
+
+        <!-- Forgot Password Form (Direct Reset) -->
+        <form id="forgotForm" class="auth-form hidden" novalidate>
+          <h1 class="auth-heading">Reset password</h1>
+          <p class="auth-sub">Enter your email and choose a new password to regain access right away.</p>
+          <div class="field">
+            <label for="forgotEmail">Email</label>
+            <input id="forgotEmail" type="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="forgotNewPassword">New Password</label>
+            <div class="pw-wrap">
+              <input id="forgotNewPassword" type="password" placeholder="Minimum 6 characters" required autocomplete="new-password" />
+              <button type="button" class="pw-toggle" data-target="forgotNewPassword">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="forgotConfirmPassword">Confirm New Password</label>
+            <div class="pw-wrap">
+              <input id="forgotConfirmPassword" type="password" placeholder="Re-enter new password" required autocomplete="new-password" />
+              <button type="button" class="pw-toggle" data-target="forgotConfirmPassword">Show</button>
+            </div>
+          </div>
+          <p id="forgotError" class="form-error hidden"></p>
+          <p id="forgotSuccess" class="form-success hidden"></p>
+          <button id="forgotBtn" type="submit" class="btn-pine">Reset Password</button>
+          <p class="auth-switch">
+            <button id="backLoginFromForgotBtn" type="button" class="link-pine">← Back to Login</button>
+          </p>
+        </form>
+
+        <!-- Reset Password Form (opened via /?resetToken=...) -->
+        <form id="resetForm" class="auth-form hidden" novalidate>
+          <h1 class="auth-heading">Set new password</h1>
+          <p class="auth-sub">Choose a strong new password for your NoteFlow account.</p>
+          <div class="field">
+            <label for="resetNewPassword">New Password</label>
+            <div class="pw-wrap">
+              <input id="resetNewPassword" type="password" placeholder="Minimum 6 characters" required autocomplete="new-password" />
+              <button type="button" class="pw-toggle" data-target="resetNewPassword">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="resetConfirmPassword">Confirm New Password</label>
+            <div class="pw-wrap">
+              <input id="resetConfirmPassword" type="password" placeholder="Re-enter new password" required autocomplete="new-password" />
+              <button type="button" class="pw-toggle" data-target="resetConfirmPassword">Show</button>
+            </div>
+          </div>
+          <p id="resetError" class="form-error hidden"></p>
+          <button id="resetSubmitBtn" type="submit" class="btn-pine">Update Password</button>
+          <p class="auth-switch">
+            <button id="backLoginFromResetBtn" type="button" class="link-pine">← Back to Login</button>
+          </p>
+        </form>
+      </div>
+    </main>
+
+    <!-- AUTHENTICATED WORKSPACE -->
+    <div id="appView" class="workspace-shell hidden">
+      <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+      <!-- Left Vertical Sidebar (inspired by Reference Image 1) -->
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <div class="sb-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V19.5C19 20.33 18.33 21 17.5 21H6.5C5.67 21 5 20.33 5 19.5V4.5Z" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8.5 8H15.5M8.5 12H15.5M8.5 16H12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-title">Noteflow</span>
+          <button id="sbCloseBtn" class="sb-close-btn" type="button" aria-label="Close navigation">×</button>
+        </div>
+
+        <nav class="sb-nav">
+          <button class="sb-link active" data-nav="home" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 9.2L10 3.8L16.5 9.2V16.2C16.5 16.75 16.05 17.2 15.5 17.2H4.5C3.95 17.2 3.5 16.75 3.5 16.2V9.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M7.8 17.2V12H12.2V17.2" stroke="currentColor" stroke-width="1.6" /></svg>
+            <span>Home</span>
+          </button>
+
+          <button class="sb-link" data-nav="notes" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M5 3.5H12.2L15.5 6.8V16.5H5V3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M7.5 10H13M7.5 13H11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+            <span>Notes</span>
+            <em id="sbCountNotes">0</em>
+          </button>
+
+          <button class="sb-link" data-nav="recent" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.6" /><path d="M10 6.2V10L12.6 11.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Recent</span>
+            <em id="sbCountRecent">0</em>
+          </button>
+
+          <div class="sb-accordion">
+            <button id="catAccordionBtn" class="sb-link" type="button" aria-expanded="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.6" /><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.6" /><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.6" /><rect x="11" y="11" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.6" /></svg>
+              <span>Categories</span>
+              <span id="catChevron" class="acc-chevron">⌃</span>
+            </button>
+            <div id="catSubList" class="sb-sublist"></div>
+          </div>
+
+          <button class="sb-link" data-nav="calendar" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="3.2" y="4.5" width="13.6" height="12.3" rx="2" stroke="currentColor" stroke-width="1.6" /><path d="M3.2 8.2H16.8M6.8 3V5.8M13.2 3V5.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+            <span>Calendar</span>
+            <em id="sbCountUpcoming" class="badge-dot hidden">0</em>
+          </button>
+
+          <button class="sb-link" data-nav="favorites" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.2L12.1 7.5L16.8 8.2L13.4 11.5L14.2 16.2L10 14L5.8 16.2L6.6 11.5L3.2 8.2L7.9 7.5L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+            <span>Favorites</span>
+            <em id="sbCountFav">0</em>
+          </button>
+
+          <button class="sb-link" data-nav="checklist" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="3.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.6" /><path d="M6.8 10.2L9 12.4L13.4 7.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Checklist</span>
+            <em id="sbCountChecklist">0</em>
+          </button>
+
+          <button class="sb-link" data-nav="trash" type="button">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 6H15.5M7.5 6V4.2H12.5V6M6 6L6.8 16.2H13.2L14 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Trash</span>
+            <em id="sbCountTrash">0</em>
+          </button>
+        </nav>
+
+        <div class="sb-bottom">
+          <button id="sbNewNoteBtn" type="button" class="btn-pine btn-full">+ New Note</button>
+        </div>
+      </aside>
+
+      <!-- Main Area -->
+      <div class="main-col">
+        <header class="topbar">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">☰</button>
+
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.6" stroke="currentColor" stroke-width="1.6" />
+              <path d="M13.3 13.3L16.8 16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search notes or #tags... (Ctrl+K)" />
+            <button id="clearSearchBtn" type="button" class="clear-btn hidden" aria-label="Clear search">×</button>
+          </div>
+
+          <div class="profile-wrap">
+            <button id="profileTrigger" class="profile-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+              <div class="avatar-ring">
+                <div id="userAvatar" class="avatar">
+                  <span id="userAvatarInitials">A</span>
+                  <img id="userAvatarImg" class="avatar-img hidden" alt="Profile picture" />
+                </div>
+                <span class="online-dot" aria-hidden="true"></span>
+              </div>
+              <strong id="userName" class="trigger-name">User</strong>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <div id="profileMenu" class="profile-menu hidden" role="menu">
+              <div class="pm-banner"></div>
+              <div class="pm-hero">
+                <button id="avatarUploadBtn" class="pm-avatar-btn" type="button" title="Upload profile picture">
+                  <div class="pm-avatar">
+                    <span id="pmAvatarInitials">A</span>
+                    <img id="pmAvatarImg" class="avatar-img hidden" alt="Profile picture" />
+                  </div>
+                  <span class="cam-badge" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <path d="M2.5 5.5C2.5 4.95 2.95 4.5 3.5 4.5H5L6 3H10L11 4.5H12.5C13.05 4.5 13.5 4.95 13.5 5.5V11.5C13.5 12.05 13.05 12.5 12.5 12.5H3.5C2.95 12.5 2.5 12.05 2.5 11.5V5.5Z" stroke="currentColor" stroke-width="1.4" />
+                      <circle cx="8" cy="8.5" r="2.1" stroke="currentColor" stroke-width="1.4" />
+                    </svg>
+                  </span>
+                </button>
+                <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+                <strong id="pmName" class="pm-name">User</strong>
+                <span class="pm-role-pill">Workspace Member</span>
+                <div class="pm-photo-links">
+                  <button id="uploadPhotoTextBtn" type="button" class="photo-link">Upload photo</button>
+                  <button id="removePhotoBtn" type="button" class="photo-link remove hidden">Remove</button>
+                </div>
+              </div>
+              <div class="pm-actions">
+                <button id="pmNewNoteBtn" type="button" class="pm-btn-primary">+ New Note</button>
+                <button id="logoutBtn" type="button" class="pm-btn-logout">Sign out</button>
+                <button id="openDeleteAccountBtn" type="button" class="pm-btn-delete-acct">Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="content-area">
+          <!-- Upcoming Reminders Alert Banner (shown automatically when events are within 3 days) -->
+          <div id="reminderAlertBar" class="alert-banner hidden" role="status">
+            <span id="reminderAlertText">Upcoming reminder!</span>
+            <button id="openCalendarFromAlert" type="button" class="alert-cta">View Calendar</button>
+          </div>
+
+          <!-- WELCOME SECTION (Cozy flat notebook/plant/coffee SVG illustration — NO AI icons!) -->
+          <section id="welcomeSection" class="welcome-banner">
+            <div class="welcome-copy">
+              <h1 id="welcomeTitle">Hi, welcome back! 👋</h1>
+              <p id="welcomeSub">Organize your notes, checklists, and important dates in one calm desk.</p>
+              <div class="welcome-quick-row">
+                <button id="heroNewNoteBtn" type="button" class="btn-pine btn-sm-pad">+ Write a Note</button>
+                <button id="heroNewChecklistBtn" type="button" class="btn-soft btn-sm-pad">✓ New Checklist</button>
+                <button id="heroNewEventBtn" type="button" class="btn-soft btn-sm-pad">+ Add Event</button>
+              </div>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+              <svg viewBox="0 0 220 150" fill="none">
+                <!-- Soft desk shadow -->
+                <ellipse cx="110" cy="136" rx="88" ry="9" fill="#E3E7DF" />
+                <!-- Potted Leaf Plant -->
+                <rect x="28" y="96" width="32" height="32" rx="6" fill="#EA580C" />
+                <rect x="24" y="90" width="40" height="8" rx="4" fill="#C2410C" />
+                <path d="M44 90C44 74 34 62 24 58C26 70 32 82 44 90Z" fill="#15803D" />
+                <path d="M44 90C44 70 54 54 66 50C64 66 56 80 44 90Z" fill="#14532D" />
+                <path d="M44 90C44 72 44 58 44 44" stroke="#166534" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Cozy Open Notebook -->
+                <rect x="74" y="42" width="90" height="86" rx="10" fill="#FFFFFF" stroke="#D6D3CB" stroke-width="2" />
+                <rect x="74" y="42" width="14" height="86" rx="4" fill="#14532D" />
+                <line x1="98" y1="62" x2="148" y2="62" stroke="#D6D3CB" stroke-width="3" stroke-linecap="round" />
+                <line x1="98" y1="76" x2="140" y2="76" stroke="#FEF08A" stroke-width="7" stroke-linecap="round" />
+                <line x1="98" y1="76" x2="136" y2="76" stroke="#57534E" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="98" y1="92" x2="144" y2="92" stroke="#D6D3CB" stroke-width="3" stroke-linecap="round" />
+                <line x1="98" y1="106" x2="128" y2="106" stroke="#D6D3CB" stroke-width="3" stroke-linecap="round" />
+                <!-- Bookmark Ribbon -->
+                <path d="M144 42V60L149 55L154 60V42H144Z" fill="#EA580C" />
+                <!-- Coffee Mug -->
+                <path d="M174 96H198V118C198 124 193 128 187 128H185C179 128 174 124 174 118V96Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+                <path d="M198 102H203C206.5 102 208 104.5 208 108C208 111.5 206.5 114 203 114H198" stroke="#D97706" stroke-width="2" />
+                <path d="M182 88C180 84 184 80 182 76" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" />
+                <path d="M190 88C188 84 192 80 190 76" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" />
+                <!-- Pencil -->
+                <rect x="150" y="16" width="8" height="44" rx="2" transform="rotate(32 150 16)" fill="#FBBF24" stroke="#B45309" stroke-width="1.4" />
+                <!-- Friendly Cute Circles -->
+                <circle cx="96" cy="24" r="5" fill="#FDBA74" />
+                <circle cx="188" cy="36" r="4" fill="#86EFAC" />
+                <circle cx="52" cy="32" r="3.5" fill="#93C5FD" />
+              </svg>
+            </div>
+          </section>
+
+          <!-- HOME / NOTES / FAVORITES / TRASH VIEW -->
+          <section id="panelNotes" class="view-panel active">
+            <!-- Redesigned Clean Single-Row Filter Bar -->
+            <div class="filter-bar">
+              <div class="filter-title-wrap">
+                <h2 id="sectionHeading">All Notes</h2>
+                <span id="activeFilterTag" class="active-tag-pill hidden"></span>
+              </div>
+              <div class="filter-controls">
+                <div class="date-range-pill">
+                  <span class="dr-label">Date</span>
+                  <input id="filterStartDate" type="date" aria-label="From date" />
+                  <span class="dr-sep">to</span>
+                  <input id="filterEndDate" type="date" aria-label="To date" />
+                </div>
+                <button id="filterTodayBtn" type="button" class="filter-chip-btn">Today</button>
+                <button id="clearFiltersBtn" type="button" class="filter-chip-btn clear hidden">Reset</button>
+                <select id="sortSelect" class="sort-select" aria-label="Sort notes">
+                  <option value="updated">Newest</option>
+                  <option value="created">Created</option>
+                  <option value="title">A–Z</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="notesGrid" class="notes-grid" aria-live="polite"></div>
+
+            <div id="notesEmpty" class="empty-state hidden">
+              <div class="empty-art">📒</div>
+              <h3 id="notesEmptyTitle">Welcome to NoteFlow!</h3>
+              <p id="notesEmptySub">Your workspace is clean and ready. Click "+ New Note" whenever you're ready to start.</p>
+              <button id="emptyAddNoteBtn" type="button" class="btn-pine">+ New Note</button>
+            </div>
+
+            <!-- Matching Checklists & Events shown inside Category filter -->
+            <div id="categoryExtras" class="category-extras hidden">
+              <div id="catChecklistsWrap" class="hidden">
+                <h3 class="cat-sub-heading">Checklists in this category</h3>
+                <div id="catChecklistsGrid" class="checklist-grid"></div>
+              </div>
+              <div id="catEventsWrap" class="hidden">
+                <h3 class="cat-sub-heading">Calendar Events in this category</h3>
+                <div id="catEventsList" class="cal-events-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOME OVERVIEW: Checklist + Mini Calendar Preview (like Reference Image 2!) -->
+          <section id="homeExtras" class="home-extras">
+            <div class="home-extra-card">
+              <div class="extra-head">
+                <h3>Checklist</h3>
+                <button id="homeOpenChecklistBtn" type="button" class="link-pine">Manage all →</button>
+              </div>
+              <div id="homeChecklistPreview" class="mini-cl-grid"></div>
+            </div>
+
+            <div class="home-extra-card">
+              <div class="extra-head">
+                <h3>Upcoming Dates</h3>
+                <button id="homeOpenCalBtn" type="button" class="link-pine">Open calendar →</button>
+              </div>
+              <div id="homeUpcomingList" class="upcoming-list"></div>
+            </div>
+          </section>
+
+          <!-- UNIFIED FAVORITES PANEL (Pinned Notes, Checklists & Events) -->
+          <section id="panelFavorites" class="view-panel">
+            <div class="filter-bar">
+              <h2>Favorites</h2>
+              <span class="active-tag-pill">Pinned Notes · Checklists · Events</span>
+            </div>
+            <div id="favoritesList" class="unified-grid"></div>
+            <div id="favoritesEmpty" class="empty-state hidden">
+              <div class="empty-art">★</div>
+              <h3>No favorites yet</h3>
+              <p>Pin any note, checklist, or calendar event to keep it right here for quick access.</p>
+            </div>
+          </section>
+
+          <!-- RECENTLY VIEWED PANEL -->
+          <section id="panelRecent" class="view-panel">
+            <div class="filter-bar">
+              <h2>Recently Viewed</h2>
+              <button id="clearRecentBtn" type="button" class="filter-chip-btn clear">Clear History</button>
+            </div>
+            <div id="recentList" class="unified-grid"></div>
+            <div id="recentEmpty" class="empty-state hidden">
+              <div class="empty-art">🕒</div>
+              <h3>No recent items yet</h3>
+              <p>Notes, checklists, and calendar events you open will appear here — newest first.</p>
+            </div>
+          </section>
+
+          <!-- CHECKLIST PANEL -->
+          <section id="panelChecklist" class="view-panel">
+            <div class="filter-bar">
+              <h2>Checklists</h2>
+              <button id="newChecklistBtn" type="button" class="btn-pine btn-sm-pad">+ New Checklist</button>
+            </div>
+            <div id="checklistGrid" class="checklist-grid"></div>
+            <div id="checklistEmpty" class="empty-state hidden">
+              <div class="empty-art">☑️</div>
+              <h3>No checklists yet</h3>
+              <p>Create a to-do list, packing list, or study tracker with interactive checkboxes.</p>
+              <button id="emptyAddChecklistBtn" type="button" class="btn-pine">+ Create Checklist</button>
+            </div>
+          </section>
+
+          <!-- CALENDAR & REMINDERS PANEL -->
+          <section id="panelCalendar" class="view-panel">
+            <div class="filter-bar">
+              <h2>Calendar &amp; Reminders</h2>
+              <button id="newEventBtn" type="button" class="btn-pine btn-sm-pad">+ Add Event</button>
+            </div>
+            <div class="calendar-layout">
+              <div class="cal-card">
+                <div class="cal-header">
+                  <h3 id="calMonthLabel">Month Year</h3>
+                  <div class="cal-nav">
+                    <button id="calPrevBtn" type="button" class="cal-nav-btn" aria-label="Previous month">‹</button>
+                    <button id="calTodayBtn" type="button" class="cal-today-btn">Today</button>
+                    <button id="calNextBtn" type="button" class="cal-nav-btn" aria-label="Next month">›</button>
+                  </div>
+                </div>
+                <div class="cal-weekdays">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div id="calGrid" class="cal-grid"></div>
+                <div class="cal-legend">
+                  <span><i class="ev-dot event"></i> Event</span>
+                  <span><i class="ev-dot reminder"></i> Reminder Set</span>
+                </div>
+              </div>
+
+              <div class="cal-side-card">
+                <div class="extra-head">
+                  <h3 id="calSelectedTitle">All Events</h3>
+                  <button id="calShowAllBtn" type="button" class="link-pine">Show all</button>
+                </div>
+                <div id="calEventsList" class="cal-events-list"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- NOTE ADD / EDIT MODAL -->
+    <div id="noteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="modalTitle">Add Note</h2>
+          <button id="closeModalBtn" type="button" class="close-btn" aria-label="Close">×</button>
+        </div>
+        <form id="noteForm" class="modal-form">
+          <input id="noteId" type="hidden" />
+          <div class="two-col">
+            <div class="field">
+              <label for="noteTitle">Title</label>
+              <input id="noteTitle" type="text" placeholder="Morning study plan" required maxlength="140" />
+            </div>
+            <div class="field">
+              <label for="noteDate">Note Date</label>
+              <input id="noteDate" type="date" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="noteEditor">Content</label>
+            <div class="editor-toolbar" role="toolbar" aria-label="Text formatting">
+              <button type="button" class="fmt-btn" data-cmd="bold" title="Bold"><strong>B</strong></button>
+              <button type="button" class="fmt-btn" data-cmd="italic" title="Italic"><em>I</em></button>
+              <button type="button" class="fmt-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+              <button type="button" class="fmt-btn" data-cmd="highlight" title="Highlight"><span class="hl-swatch"></span> Highlight</button>
+              <span class="tb-sep"></span>
+              <button type="button" class="fmt-btn" data-cmd="insertUnorderedList">• List</button>
+              <button type="button" class="fmt-btn" data-cmd="insertOrderedList">1. List</button>
+              <button type="button" class="fmt-btn" data-cmd="removeFormat">Clear</button>
+            </div>
+            <div id="noteEditor" class="rich-editor" contenteditable="true" data-placeholder="Write your note content..."></div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="noteCategory">Category</label>
+              <select id="noteCategory">
+                <option value="personal">Personal</option>
+                <option value="working">Working</option>
+                <option value="travel">Travel</option>
+                <option value="meeting">Meeting</option>
+                <option value="journal">Journal</option>
+                <option value="books">Books</option>
+                <option value="other">Other (Custom...)</option>
+              </select>
+              <input id="customCategoryInput" class="hidden custom-cat-input" type="text" placeholder="Custom category name" maxlength="40" />
+            </div>
+            <div class="field">
+              <label for="tagInput">Tags</label>
+              <div class="tag-input-row">
+                <input id="tagInput" type="text" placeholder="Add tag..." />
+                <button id="addTagBtn" type="button" class="btn-tag-add">+</button>
+              </div>
+              <small class="tag-help"><strong>Why tags?</strong> Group related notes (like <code>#exam</code> or <code>#urgent</code>) for one-click filtering.</small>
+            </div>
+          </div>
+
+          <div id="modalTagList" class="modal-tags"></div>
+          <label class="pin-check"><input id="notePinned" type="checkbox" /><span>Add to Favorites (Pin to top)</span></label>
+          <p id="noteError" class="form-error hidden"></p>
+
+          <div class="modal-actions">
+            <button id="deleteModalBtn" type="button" class="btn-delete hidden">Move to Trash</button>
+            <div class="modal-right">
+              <button id="cancelModalBtn" type="button" class="btn-cancel">Cancel</button>
+              <button id="saveNoteBtn" type="submit" class="btn-pine">Save Note</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- NOTE DETAIL READER MODAL -->
+    <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card detail-card">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span id="detailCat" class="detail-cat-pill">personal</span>
+            <span id="detailDate" class="detail-date-pill">—</span>
+          </div>
+          <div class="detail-top-actions">
+            <button id="detailPinBtn" type="button" class="pin-btn" title="Favorite">★</button>
+            <button id="closeDetailBtn" type="button" class="close-btn">×</button>
+          </div>
+        </div>
+        <h2 id="detailTitle" class="detail-title">Note Title</h2>
+        <div id="detailBody" class="detail-body"></div>
+        <div id="detailTags" class="card-tags detail-tags"></div>
+        <div class="modal-actions detail-actions">
+          <button id="detailDeleteBtn" type="button" class="btn-delete">Move to Trash</button>
+          <div class="modal-right">
+            <button id="detailCloseBtn" type="button" class="btn-cancel">Close</button>
+            <button id="detailEditBtn" type="button" class="btn-pine">Edit Note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST MODAL -->
+    <div id="checklistModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="clModalTitle">New Checklist</h2>
+          <button id="closeClModalBtn" type="button" class="close-btn">×</button>
+        </div>
+        <form id="checklistForm" class="modal-form">
+          <input id="clId" type="hidden" />
+          <div class="two-col">
+            <div class="field">
+              <label for="clTitle">Checklist Title</label>
+              <input id="clTitle" type="text" placeholder="To-Do List" required maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="clCategory">Category</label>
+              <select id="clCategory">
+                <option value="personal">Personal</option>
+                <option value="working" selected>Working</option>
+                <option value="travel">Travel</option>
+                <option value="meeting">Meeting</option>
+                <option value="journal">Journal</option>
+                <option value="books">Books</option>
+                <option value="other">Other (Custom...)</option>
+              </select>
+              <input id="clCustomCategoryInput" class="hidden custom-cat-input" type="text" placeholder="Custom category name" maxlength="40" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="clItemInput">Items</label>
+            <div class="tag-input-row">
+              <input id="clItemInput" type="text" placeholder="Add a checkbox item and press Enter..." />
+              <button id="addClItemBtn" type="button" class="btn-tag-add">+</button>
+            </div>
+            <div id="clModalItems" class="cl-modal-items"></div>
+          </div>
+          <label class="pin-check"><input id="clPinned" type="checkbox" /><span>Pin this checklist</span></label>
+          <div class="modal-actions">
+            <button id="deleteClModalBtn" type="button" class="btn-delete hidden">Delete</button>
+            <div class="modal-right">
+              <button id="cancelClModalBtn" type="button" class="btn-cancel">Cancel</button>
+              <button type="submit" class="btn-pine">Save Checklist</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- CALENDAR EVENT & REMINDER MODAL -->
+    <div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="evModalTitle">Add Event</h2>
+          <button id="closeEvModalBtn" type="button" class="close-btn">×</button>
+        </div>
+        <form id="eventForm" class="modal-form">
+          <input id="evId" type="hidden" />
+          <div class="two-col">
+            <div class="field">
+              <label for="evTitle">Event Title</label>
+              <input id="evTitle" type="text" placeholder="Birthday, meeting, appointment..." required maxlength="140" />
+            </div>
+            <div class="field">
+              <label for="evCategory">Category</label>
+              <select id="evCategory">
+                <option value="personal">Personal</option>
+                <option value="working">Working</option>
+                <option value="travel">Travel</option>
+                <option value="meeting">Meeting</option>
+                <option value="journal">Journal</option>
+                <option value="books">Books</option>
+                <option value="other">Other (Custom...)</option>
+              </select>
+              <input id="evCustomCategoryInput" class="hidden custom-cat-input" type="text" placeholder="Custom category name" maxlength="40" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="evDate">Event Date</label>
+              <input id="evDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="evTime">Event Time (optional)</label>
+              <input id="evTime" type="time" />
+            </div>
+          </div>
+
+          <div class="reminder-settings-box">
+            <label class="pin-check">
+              <input id="evReminderEnabled" type="checkbox" />
+              <span><strong>Enable Reminder</strong> (in-app alert + alarm chime)</span>
+            </label>
+
+            <div id="evReminderOptions" class="reminder-options hidden">
+              <div class="field">
+                <label for="evReminderOffset">Remind me before event</label>
+                <select id="evReminderOffset">
+                  <option value="10">10 minutes before</option>
+                  <option value="30" selected>30 minutes before</option>
+                  <option value="60">1 hour before</option>
+                  <option value="1440">1 day before</option>
+                  <option value="0">Custom date &amp; time</option>
+                </select>
+              </div>
+              <div id="evCustomReminderRow" class="two-col hidden">
+                <div class="field">
+                  <label for="evReminderDate">Reminder Date</label>
+                  <input id="evReminderDate" type="date" />
+                </div>
+                <div class="field">
+                  <label for="evReminderTime">Reminder Time</label>
+                  <input id="evReminderTime" type="time" />
+                </div>
+              </div>
+              <label class="pin-check">
+                <input id="evReminderSound" type="checkbox" checked />
+                <span>Play alarm chime when reminder time arrives</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="evNotes">Notes (optional)</label>
+            <input id="evNotes" type="text" placeholder="Location, link, or extra detail..." maxlength="200" />
+          </div>
+          <label class="pin-check">
+            <input id="evPinned" type="checkbox" />
+            <span>★ Pin this event to Favorites</span>
+          </label>
+          <div class="modal-actions">
+            <button id="deleteEvModalBtn" type="button" class="btn-delete hidden">Delete</button>
+            <div class="modal-right">
+              <button id="cancelEvModalBtn" type="button" class="btn-cancel">Cancel</button>
+              <button id="saveEventBtn" type="submit" class="btn-pine">Save Event</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- READ-ONLY CHECKLIST DETAIL MODAL -->
+    <div id="clDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card detail-card">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span id="clDetailCat" class="detail-cat-pill">working</span>
+            <span id="clDetailProgress" class="detail-date-pill">0/0 done</span>
+          </div>
+          <div class="detail-top-actions">
+            <button id="clDetailPinBtn" type="button" class="pin-btn" title="Pin/Unpin">★</button>
+            <button id="closeClDetailBtn" type="button" class="close-btn">×</button>
+          </div>
+        </div>
+        <h2 id="clDetailTitle" class="detail-title">Checklist Title</h2>
+        <div id="clDetailItems" class="detail-body ro-list"></div>
+        <div class="modal-actions detail-actions">
+          <div class="modal-right">
+            <button id="clDetailCloseBtn" type="button" class="btn-cancel">Close</button>
+            <button id="clDetailEditBtn" type="button" class="btn-pine">Edit Checklist</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- READ-ONLY EVENT DETAIL MODAL -->
+    <div id="evDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card detail-card">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span id="evDetailCat" class="detail-cat-pill">personal</span>
+            <span id="evDetailDate" class="detail-date-pill">—</span>
+          </div>
+          <div class="detail-top-actions">
+            <button id="evDetailPinBtn" type="button" class="pin-btn" title="Pin/Unpin">★</button>
+            <button id="closeEvDetailBtn" type="button" class="close-btn">×</button>
+          </div>
+        </div>
+        <h2 id="evDetailTitle" class="detail-title">Event Title</h2>
+        <div id="evDetailBody" class="detail-body"></div>
+        <div class="modal-actions detail-actions">
+          <div class="modal-right">
+            <button id="evDetailCloseBtn" type="button" class="btn-cancel">Close</button>
+            <button id="evDetailEditBtn" type="button" class="btn-pine">Edit Event</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE ACCOUNT CONFIRMATION MODAL -->
+    <div id="deleteAccountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteAcctTitle">
+      <div class="modal-card delete-acct-card">
+        <div class="modal-head">
+          <h2 id="deleteAcctTitle">Delete Account</h2>
+          <button id="closeDeleteAcctBtn" type="button" class="close-btn">×</button>
+        </div>
+        <div class="danger-warning-box">
+          <div class="warn-heading">⚠ Permanent Action — Cannot Be Undone</div>
+          <p class="warn-intro">
+            Deleting your account will permanently remove all of your personal data from the database, including:
+          </p>
+          <ul class="warn-list">
+            <li>All <strong>notes</strong> and items in Trash</li>
+            <li>All <strong>checklists</strong> and task progress</li>
+            <li>All <strong>calendar events</strong> and <strong>reminders</strong></li>
+            <li>Your <strong>profile details</strong> and uploaded photo</li>
+          </ul>
+        </div>
+        <form id="deleteAccountForm" class="modal-form">
+          <div class="field">
+            <label for="deleteConfirmInput">Type <strong>DELETE</strong> below to confirm</label>
+            <input id="deleteConfirmInput" type="text" placeholder="Type DELETE" autocomplete="off" />
+          </div>
+          <p id="deleteAcctError" class="form-error hidden"></p>
+          <div class="modal-actions">
+            <div class="modal-right">
+              <button id="cancelDeleteAcctBtn" type="button" class="btn-cancel">Cancel</button>
+              <button id="confirmDeleteAcctBtn" type="submit" class="btn-danger-solid" disabled>Permanently Delete Account</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

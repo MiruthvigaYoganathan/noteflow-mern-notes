@@ -1,0 +1,34 @@
+{
+  "name": "noteflow-mern-notes",
+  "version": "1.0.0",
+  "description": "Full-Stack MERN Notes & Task Workspace with RESTful CRUD API, Mongoose schema (timestamps + category indexing), live search, tags, pinning, and modal editor.",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "dev": "node --watch backend/src/server.js"
+  },
+  "keywords": [
+    "mern",
+    "notes",
+    "tasks",
+    "crud",
+    "express",
+    "mongoose",
+    "mongodb",
+    "rest-api"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.9.5",
+    "nodemailer": "^11.4.1"
+  }
+}
